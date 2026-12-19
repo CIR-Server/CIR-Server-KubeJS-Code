@@ -5,6 +5,48 @@
 ServerEvents.recipes(event => {
   const create = event.recipes.create;
 
+  // 沿用原流体 ID，已储存的茶可供碗和茶杯共用。默认每份 250 mB。
+  const teaFluid = 'kubejs:teyvat_large_bowl_of_tea';
+  const foodContainers = [
+    { item: 'kubejs:cup_of_tea', container: 'kubejs:tea_cup', fluid: teaFluid },
+    { item: 'ends_delight:chorus_fruit_milk_tea', container: 'minecraft:glass_bottle' },
+    { item: 'ends_delight:bubble_tea', container: 'kubejs:bubble_tea_cup', fluid: 'kubejs:chorus_fruit_milk_tea' },
+    { item: 'ends_delight:chorus_flower_tea', container: 'minecraft:glass_bottle' },
+    { item: 'ends_delight:dragon_breath_soda', container: 'minecraft:glass_bottle' },
+    { item: 'expandeddelight:goat_milk_bottle', container: 'minecraft:glass_bottle', fluid: 'kubejs:goat_milk' },
+    { item: 'expandeddelight:goat_milk_bucket', container: 'minecraft:bucket', fluid: 'kubejs:goat_milk', amount: 1000 },
+    { item: 'expandeddelight:sweet_berry_jelly', container: 'expandeddelight:glass_jar' },
+    { item: 'expandeddelight:glow_berry_jelly', container: 'expandeddelight:glass_jar' },
+    { item: 'expandeddelight:peanut_butter', container: 'minecraft:bowl' }
+  ];
+  // 提瓦特乐事 1.2.1 的 c:drinks（圣水除外）以及果酱。
+  const teyvatFoods = [
+    { name: 'iced_wolfhook_juice', iced: true, items: ['teyvatdelight:wolfhook', 'teyvatdelight:wolfhook'] },
+    { name: 'berry_mint_drink', iced: true, items: ['teyvatdelight:raspberry', 'teyvatdelight:mint'] },
+    { name: 'sparkling_valberry_juice', iced: true, items: ['teyvatdelight:valberry', 'teyvatdelight:valberry'] },
+    { name: 'apple_cider', iced: true, baseFluid: 'kubejs:apple_cider', items: [] },
+    { name: 'holiday_fruit_brew', iced: true, items: ['teyvatdelight:wolfhook', 'teyvatdelight:sunsettia', 'minecraft:sugar'] },
+    { name: 'large_bowl_of_tea', container: 'minecraft:bowl', amount: 500, water: 500, items: ['teyvatdelight:chenyu_tea'] },
+    { name: 'chenyu_tea_brew', container: 'kubejs:tea_cup', water: 500, items: ['teyvatdelight:chenyu_tea', 'teyvatdelight:chenyu_tea'] },
+    // 提瓦特水果同时也是普通水果，先匹配限制更严的标签。
+    { name: 'jam', items: [
+      Ingredient.of('#teyvatdelight:teyvat_fruits'), Ingredient.of('#teyvatdelight:teyvat_fruits'),
+      Ingredient.of('#c:foods/fruit'), Ingredient.of('#c:foods/fruit'), Ingredient.of('#c:foods/sugar')
+    ] }
+  ];
+  teyvatFoods.forEach(food => {
+    foodContainers.push({
+      name: 'teyvat_' + food.name,
+      item: 'teyvatdelight:' + food.name,
+      container: food.container || 'minecraft:glass_bottle',
+      amount: food.amount
+    });
+  });
+  foodContainers.forEach(food => {
+    food.name = food.name || food.item.split(':')[1];
+    food.fluid = food.fluid || 'kubejs:' + food.name;
+  });
+
   // ============================================================
   // create:compacting
   // ============================================================
@@ -108,6 +150,45 @@ ServerEvents.recipes(event => {
       Fluid.of('create_dragons_plus:dragon_breath', 100)
     ]
   ).superheated();
+
+  // 神化珍宝材料：逐级压缩升级
+  // 8 个次一级材料 + 钻石 + 液态经验（500/750/1000mb）-> 1 个高一级材料，另有 25% 额外产出
+  create.compacting(
+    [
+      Item.of('apotheosis:luminous_crystal_shard', 1),
+      CreateItem.of(Item.of('apotheosis:luminous_crystal_shard', 1), 0.25)
+    ],
+    [
+      Item.of('apotheosis:timeworn_fabric', 6),
+      Item.of('minecraft:diamond', 1),
+      Fluid.of('create_enchantment_industry:experience', 500)
+    ]
+  ).heated();
+
+  create.compacting(
+    [
+      Item.of('apotheosis:arcane_sands', 1),
+      CreateItem.of(Item.of('apotheosis:arcane_sands', 1), 0.25)
+    ],
+    [
+      Item.of('apotheosis:luminous_crystal_shard', 6),
+      Item.of('minecraft:diamond', 1),
+      Fluid.of('create_enchantment_industry:experience', 750)
+    ]
+  ).heated();
+
+  // 升到神话级：额外消耗 1 个钻石
+  create.compacting(
+    [
+      Item.of('apotheosis:godforged_pearl', 1),
+      CreateItem.of(Item.of('apotheosis:godforged_pearl', 1), 0.25)
+    ],
+    [
+      Item.of('apotheosis:arcane_sands', 6),
+      Item.of('minecraft:diamond', 2),
+      Fluid.of('create_enchantment_industry:experience', 1000)
+    ]
+  ).heated();
 
   // ============================================================
   // create:crushing
@@ -334,6 +415,11 @@ ServerEvents.recipes(event => {
     'ends_delight:chorus_fruit_wine'
   );
 
+  foodContainers.forEach(food => {
+    create.emptying([Item.of(food.container, 1), Fluid.of(food.fluid, food.amount || 250)], food.item)
+      .id('kubejs:emptying/' + food.name);
+  });
+
   create.emptying(
     [
       Item.of('minecraft:glass_bottle', 1),
@@ -418,6 +504,16 @@ ServerEvents.recipes(event => {
       Fluid.of('kubejs:chorus_fruit_wine', 250)
     ]
   );
+
+  foodContainers.forEach(food => {
+    create.filling(Item.of(food.item, 1), [food.container, Fluid.of(food.fluid, food.amount || 250)])
+      .id('kubejs:filling/' + food.name);
+  });
+
+  create.filling('expandeddelight:peanut_butter_sandwich', [
+    'minecraft:bread',
+    Fluid.of('kubejs:peanut_butter', 250)
+  ]).id('kubejs:filling/peanut_butter_sandwich');
 
   create.filling(
     Item.of('expandeddelight:cranberry_juice', 1),
@@ -553,11 +649,24 @@ ServerEvents.recipes(event => {
 
   create.milling([Item.of('extendedae_plus:lattra_dust', 1)], 'extendedae_plus:lattra_crystal').processingTime(100);
 
+  // [CIR 2026-12-06] AE2LT：过载水晶磨成过载水晶粉
+  // 原来只有压印器（ae2lt:inscriber → overload_crystal_dust），没有 Create 研磨路径
+  create.milling([Item.of('ae2lt:overload_crystal_dust', 1)], Ingredient.of('#c:gems/overload_crystal')).processingTime(100);
+
+
   // [CIR 2026-11-22] NEO ECO AE：金属锭磨成对应粉末
   create.milling([Item.of('neoecoae:aluminum_dust', 1)], 'neoecoae:aluminum_ingot').processingTime(100);
   create.milling([Item.of('neoecoae:tungsten_dust', 1)], 'neoecoae:tungsten_ingot').processingTime(100);
   create.milling([Item.of('neoecoae:aluminum_alloy_dust', 1)], 'neoecoae:aluminum_alloy_ingot').processingTime(100);
   create.milling([Item.of('neoecoae:black_tungsten_alloy_dust', 1)], 'neoecoae:black_tungsten_alloy_ingot').processingTime(100);
+
+  // [CIR 2026-12-06] NEO ECO AE：盈能水晶 / 盈能福鲁伊克斯水晶磨成对应粉末
+  // 原来只有压印器（ae2:inscriber -> *_crystal_dust），没有 Create 研磨路径
+  create.milling([Item.of('neoecoae:energized_crystal_dust', 1)], Ingredient.of('#c:gems/energized_crystal')).processingTime(100);
+  create.milling([Item.of('neoecoae:energized_fluix_crystal_dust', 1)], Ingredient.of('#c:gems/energized_fluix_crystal')).processingTime(100);
+  // 铁粉同理：此前只有压印器配方
+  create.milling([Item.of('neoecoae:iron_dust', 1)], Ingredient.of('#c:ingots/iron')).processingTime(100);
+
 
   // ============================================================
   // create:mixing
@@ -720,6 +829,63 @@ ServerEvents.recipes(event => {
     ]
   );
 
+  // 末地乐事：整颗紫颂果和紫颂果粒任选其一。
+  create.mixing(Fluid.of('kubejs:chorus_fruit_milk_tea', 250), [
+    Ingredient.of(['minecraft:chorus_fruit', 'ends_delight:chorus_fruit_grain']),
+    Fluid.of('minecraft:milk', 250)
+  ]).id('kubejs:mixing/chorus_fruit_milk_tea');
+
+  create.mixing(Fluid.of('kubejs:chorus_flower_tea', 250), [
+    'ends_delight:dried_chorus_flower',
+    'minecraft:ghast_tear',
+    Fluid.of('minecraft:water', 250)
+  ]).id('kubejs:mixing/chorus_flower_tea');
+
+  create.mixing(Fluid.of('kubejs:dragon_breath_soda', 250), [
+    'minecraft:sugar',
+    Fluid.of('create_dragons_plus:dragon_breath', 250),
+    Fluid.of('minecraft:water', 250)
+  ]).id('kubejs:mixing/dragon_breath_soda');
+
+  create.mixing(Fluid.of('kubejs:peanut_butter', 250), [
+    Ingredient.of('#c:crops/peanut'),
+    Ingredient.of('#c:crops/peanut'),
+    Fluid.of('minecraft:milk', 250)
+  ]).heated().id('kubejs:mixing/peanut_butter');
+
+  // 扩充乐事：果汁加糖熬成果酱，避免与浆果榨汁的配方冲突。
+  create.mixing(Fluid.of('kubejs:sweet_berry_jelly', 250), [
+    Fluid.of('kubejs:sweet_berries_juice', 250),
+    'minecraft:sugar'
+  ]).heated().id('kubejs:mixing/sweet_berry_jelly');
+
+  create.mixing(Fluid.of('kubejs:glow_berry_jelly', 250), [
+    Fluid.of('kubejs:glow_berry_juice', 250),
+    'minecraft:sugar'
+  ]).heated().id('kubejs:mixing/glow_berry_jelly');
+
+  // 苹果酿用苹果酒加冰，其他冰饮和茶以水为底，果酱直接熬制。
+  teyvatFoods.forEach(food => {
+    const name = 'teyvat_' + food.name;
+    const inputs = food.items.slice();
+    if (food.name !== 'jam') inputs.push(Fluid.of(food.baseFluid || 'minecraft:water', food.water || 250));
+    if (food.iced) inputs.push('minecraft:ice');
+    const recipe = create.mixing(Fluid.of('kubejs:' + name, food.amount || 250), inputs);
+    if (!food.iced) recipe.heated();
+    recipe.id('kubejs:mixing/' + name);
+  });
+
+  // 建造工茶饮：仅使用茶和奶两种流体，沿用 Create 原配方的奶标签和加热要求。
+  event.custom({
+    type: 'create:mixing',
+    heat_requirement: 'heated',
+    ingredients: [
+      { type: 'neoforge:single', fluid: teaFluid, amount: 250 },
+      { type: 'neoforge:tag', tag: 'c:milk', amount: 250 }
+    ],
+    results: [{ id: 'create:tea', amount: 500 }]
+  }).id('kubejs:mixing/builders_tea_from_tea');
+
   create.mixing(
     Fluid.of('kubejs:glow_berry_juice', 250),
     [
@@ -832,49 +998,112 @@ ServerEvents.recipes(event => {
 
 
   // ============================================================
-  // CIR_APOTHEOSIS_GEM_CRUSHING - 开裂宝石粉碎成宝石粉
+  // CIR_APOTHEOSIS_GEM_CRUSHING - 宝石粉碎（3 条配方）
   // ============================================================
-  // 粉碎轮把「开裂(chipped)」品质的任意宝石打成宝石粉：
-  //   固定 1 个 + 25% 概率再出 1 个。
-  // 高阶升阶必须走序列组装，打粉只是回收途径。
+  // 按宝石的 min_purity 过滤：最低不是碎裂的不进碎裂/开裂配方。
+  //   碎裂 cracked（13 个 core 宝石）：75% 宝石粉，25% 灰烬
+  //   开裂 chipped（13 个 core 宝石）：固定 1 + 50% 再 1 + 50% 再 1
+  //   有瑕 flawed（13 core + 8 个最低有瑕的宝石）：固定 2 + 75% 再 1 + 75% 再 1
+  //   普通 normal（13 core + 屠法者）：固定 5 + 75% 再 2 + 75% 再 1
+  // endersurge（最低无瑕）不参与任何粉碎。
   if (Platform.isLoaded('apotheosis')) {
-    // IIFE：隔离作用域，避免脚本重载时 const 重复声明
-    ;(() => {
-      // 输入用字符串形式：Ingredient.of(对象) 走无 registry 的 JsonOps，
-      // 解析物品引用会报 without registry；字符串走 RegistryAccessContainer，能正常解析。
-      function cirChippedGemIngredient(gem) {
-        return "apotheosis:gem[apotheosis:gem='" + gem + "',apotheosis:purity='chipped']";
-      }
-      function cirRegisterGemCrushing(gem) {
-        create.crushing([
-          Item.of('apotheosis:gem_dust', 1),
-          CreateItem.of('apotheosis:gem_dust', 0.25)
-        ], Ingredient.of(cirChippedGemIngredient(gem)))
-          .processingTime(250)
-          .id('kubejs:apotheosis/gem_crushing/' + gem.replace(':', '/'));
-      }
+    create.crushing([
+      CreateItem.of('apotheosis:gem_dust', 0.75),
+      CreateItem.of('supplementaries:ash', 0.25)
+    ], Ingredient.of([
+      "apotheosis:gem[apotheosis:gem='apotheosis:core/ballast',apotheosis:purity='cracked']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:core/brawlers',apotheosis:purity='cracked']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:core/breach',apotheosis:purity='cracked']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:core/combatant',apotheosis:purity='cracked']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:core/guardian',apotheosis:purity='cracked']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:core/lightning',apotheosis:purity='cracked']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:core/lunar',apotheosis:purity='cracked']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:core/samurai',apotheosis:purity='cracked']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:core/slipstream',apotheosis:purity='cracked']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:core/solar',apotheosis:purity='cracked']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:core/splendor',apotheosis:purity='cracked']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:core/tyrannical',apotheosis:purity='cracked']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:core/warlord',apotheosis:purity='cracked']"
+    ]))
+      .processingTime(250)
+      .id('kubejs:apotheosis/gem_crushing/cracked');
 
-      var cirApothGems = [
-        'apotheosis:core/ballast', 'apotheosis:core/brawlers', 'apotheosis:core/breach',
-        'apotheosis:core/combatant', 'apotheosis:core/guardian', 'apotheosis:core/lightning',
-        'apotheosis:core/lunar', 'apotheosis:core/samurai', 'apotheosis:core/slipstream',
-        'apotheosis:core/solar', 'apotheosis:core/splendor', 'apotheosis:core/tyrannical',
-        'apotheosis:core/warlord', 'apotheosis:overworld/earth', 'apotheosis:overworld/royalty',
-        'apotheosis:overworld/verdant_ruin', 'apotheosis:the_end/endersurge', 'apotheosis:the_end/mageslayer',
-        'apotheosis:the_nether/blood_lord', 'apotheosis:the_nether/inferno', 'apotheosis:the_nether/molten_breach',
-        'apotheosis:twilight/forest', 'apotheosis:twilight/queen',
-      ];
-      cirApothGems.forEach(cirRegisterGemCrushing);
+    create.crushing([
+      Item.of('apotheosis:gem_dust', 1),
+      CreateItem.of('apotheosis:gem_dust', 0.5),
+      CreateItem.of('apotheosis:gem_dust', 0.5)
+    ], Ingredient.of([
+      "apotheosis:gem[apotheosis:gem='apotheosis:core/ballast',apotheosis:purity='chipped']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:core/brawlers',apotheosis:purity='chipped']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:core/breach',apotheosis:purity='chipped']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:core/combatant',apotheosis:purity='chipped']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:core/guardian',apotheosis:purity='chipped']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:core/lightning',apotheosis:purity='chipped']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:core/lunar',apotheosis:purity='chipped']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:core/samurai',apotheosis:purity='chipped']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:core/slipstream',apotheosis:purity='chipped']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:core/solar',apotheosis:purity='chipped']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:core/splendor',apotheosis:purity='chipped']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:core/tyrannical',apotheosis:purity='chipped']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:core/warlord',apotheosis:purity='chipped']"
+    ]))
+      .processingTime(250)
+      .id('kubejs:apotheosis/gem_crushing/chipped');
 
-      // 兼容包带来的宝石只在对应模组存在时注册
-      if (Platform.isLoaded('apothic_compats')) {
-        var cirCompatGems = [
-          'apothic_compats:ars_nouveau/mana', 'apothic_compats:malum/etheric', 'apothic_compats:malum/soul_stained',
-          'apothic_compats:malum/thief',
-        ];
-        cirCompatGems.forEach(cirRegisterGemCrushing);
-      }
-    })();
+    create.crushing([
+      Item.of('apotheosis:gem_dust', 2),
+      CreateItem.of('apotheosis:gem_dust', 0.75),
+      CreateItem.of('apotheosis:gem_dust', 0.75)
+    ], Ingredient.of([
+      "apotheosis:gem[apotheosis:gem='apotheosis:core/ballast',apotheosis:purity='flawed']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:core/brawlers',apotheosis:purity='flawed']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:core/breach',apotheosis:purity='flawed']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:core/combatant',apotheosis:purity='flawed']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:core/guardian',apotheosis:purity='flawed']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:core/lightning',apotheosis:purity='flawed']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:core/lunar',apotheosis:purity='flawed']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:core/samurai',apotheosis:purity='flawed']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:core/slipstream',apotheosis:purity='flawed']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:core/solar',apotheosis:purity='flawed']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:core/splendor',apotheosis:purity='flawed']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:core/tyrannical',apotheosis:purity='flawed']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:core/warlord',apotheosis:purity='flawed']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:overworld/earth',apotheosis:purity='flawed']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:overworld/royalty',apotheosis:purity='flawed']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:overworld/verdant_ruin',apotheosis:purity='flawed']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:the_nether/blood_lord',apotheosis:purity='flawed']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:the_nether/inferno',apotheosis:purity='flawed']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:the_nether/molten_breach',apotheosis:purity='flawed']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:twilight/forest',apotheosis:purity='flawed']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:twilight/queen',apotheosis:purity='flawed']"
+    ]))
+      .processingTime(250)
+      .id('kubejs:apotheosis/gem_crushing/flawed');
+
+    // 普通（normal）：13 core + 屠法者
+    // 屠法者 min_purity=normal，出不了碎裂/开裂，所以不在前两档列表里，只在这里。
+    create.crushing([
+      Item.of('apotheosis:gem_dust', 5),
+      CreateItem.of(Item.of('apotheosis:gem_dust', 2), 0.75),
+      CreateItem.of('apotheosis:gem_dust', 0.75)
+    ], Ingredient.of([
+      "apotheosis:gem[apotheosis:gem='apotheosis:core/ballast',apotheosis:purity='normal']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:core/brawlers',apotheosis:purity='normal']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:core/breach',apotheosis:purity='normal']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:core/combatant',apotheosis:purity='normal']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:core/guardian',apotheosis:purity='normal']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:core/lightning',apotheosis:purity='normal']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:core/lunar',apotheosis:purity='normal']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:core/samurai',apotheosis:purity='normal']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:core/slipstream',apotheosis:purity='normal']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:core/solar',apotheosis:purity='normal']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:core/splendor',apotheosis:purity='normal']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:core/tyrannical',apotheosis:purity='normal']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:core/warlord',apotheosis:purity='normal']",
+      "apotheosis:gem[apotheosis:gem='apotheosis:the_end/mageslayer',apotheosis:purity='normal']"
+    ]))
+      .processingTime(250)
+      .id('kubejs:apotheosis/gem_crushing/normal');
   }
 
 });

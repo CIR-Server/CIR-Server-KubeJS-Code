@@ -22,7 +22,11 @@
       },
       "purities": [
         "cracked",
-        "chipped"
+        "chipped",
+        "flawed",
+        "normal",
+        "flawless",
+        "perfect"
       ],
       "gems": [
         "apotheosis:core/ballast",

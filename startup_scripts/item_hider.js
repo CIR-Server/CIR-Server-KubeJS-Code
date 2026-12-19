@@ -30,7 +30,11 @@ const HIDDEN_INCOMPLETE = [
     'kubejs:incomplete_humanmade_diamond',
     'kubejs:incomplete_cell_component_256k',
     // 星辉构件半成品
-    'kubejs:incomplete_stella_mechanism'
+    'kubejs:incomplete_stella_mechanism',
+    // 花生酱三明治半成品
+    'kubejs:incomplete_peanut_butter_honey_sandwich',
+    'kubejs:incomplete_sweet_berry_jelly_sandwich',
+    'kubejs:incomplete_glow_berry_jelly_sandwich'
 ]
 
 StartupEvents.modifyCreativeTab('kubejs:tab', event => {

@@ -8,6 +8,16 @@
 
 # 中文
 
+## [4.2.0] - 2026-12-19
+
+- 移除聊天敏感词拦截、争议话题提示及对应配置。保留聊天彩蛋、帮助和清理指令。
+- 取消连续低伤害攻击叠加力量的机制。独立的 PvP 保护仍然生效。
+- 移除「伤害加成」对灾变和暮色森林 BOSS 的专属增伤，保留附魔本身的效果和生命流失保护。
+- 补充饮品、果酱、花生酱、茶与山羊奶等流体和加工配方，增加三明治序列装配及奶酪批量发酵。
+- 补齐矿石与 AE 配方脚本所读取的配置文件。
+
+**升级提示**　关闭游戏并备份原目录。覆盖升级时还需移除旧的 `kubejs/server_scripts/DS-EnchantBossBonus.js` 和 `kubejs/config/cir_chat_rules.json`。同名 `CIR-CombatPowerUp.js` 现仅保留 PvP 保护。重启游戏以加载注册内容。
+
 ## [4.1] - 2026-11-23
 
 ### 新增
@@ -223,6 +233,16 @@
 ---
 
 # English
+
+## [4.2.0] - 2026-12-19
+
+- Removed chat filtering, topic warnings and their configuration. Chat shortcuts and help remain available.
+- Repeated weak hits no longer grant Strength. The standalone PvP guard remains active.
+- Removed the extra Damage Bonus effect for Cataclysm and Twilight Forest bosses. The enchantment's normal effects and low-health protection remain intact.
+- Added drinks, preserves, peanut butter, tea, goat milk, sandwich assembly and bulk cheese fermentation.
+- Included the configuration files used by the ore and AE recipe scripts.
+
+**Upgrading**  Close the game and back up your instance. When merging folders, remove the old `kubejs/server_scripts/DS-EnchantBossBonus.js` and `kubejs/config/cir_chat_rules.json`. Replace `CIR-CombatPowerUp.js` with the new PvP-only file. Restart the game to load the new registrations.
 
 ## [4.0.0-TechTreeVersion] - 2026-11-11
 

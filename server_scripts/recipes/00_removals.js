@@ -114,12 +114,12 @@ ServerEvents.recipes(event => {
 
   // ============================================================
   // 拆解类配方：只保留暮色森林的 uncrafting
-  // [CIR 2026-11-21] 闪电科技的燃料拆解（彩虹猪咪）、AE2 存储元件拆解、
-  //   神化打捞都能把廉价材料换成高价产物，全部禁用。
+  // [CIR 2026-11-21] 闪电科技的燃料拆解（彩虹猪咪）禁用。
   //   twilightforest:uncrafting 保留。
+  // [CIR 2026-11-29] 神化回收台（apotheosis:salvaging）已恢复——
+  //   之前误删，玩家回收台里没有任何配方。
   // ============================================================
   event.remove({ type: "ae2lt:rainbow_pigmee_color_cycle" });
   event.remove({ type: "ae2:storage_cell_disassembly" });
-  event.remove({ type: "apotheosis:salvaging" });
 
 });

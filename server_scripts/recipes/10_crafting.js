@@ -86,23 +86,6 @@ ServerEvents.recipes(event => {
     X: 'ae2:cell_component_256k'
   }).id('extendedae:void_cell');
 
-  // Source: YunKJS-neoforge-Recipe.js
-  event.shaped(
-    Item.of('minecraft:elytra', 1),
-    [
-      'ADA',
-      'BCB',
-      'BEB'
-    ],
-    {
-      A: 'minecraft:feather',
-      B: 'minecraft:phantom_membrane',
-      C: 'minecraft:nether_star',
-      D: 'minecraft:diamond',
-      E: 'minecraft:netherite_ingot'
-    }
-  );
-
   event.shaped(
     Item.of('minecraft:heart_of_the_sea', 1),
     [
@@ -273,6 +256,20 @@ ServerEvents.recipes(event => {
   // ============================================================
   // minecraft:crafting_shapeless
   // ============================================================
+
+  event.shapeless('kubejs:bubble_tea_cup', [
+    'minecraft:glass_bottle',
+    'ends_delight:ender_pearl_grain'
+  ]).id('kubejs:crafting/bubble_tea_cup');
+
+  event.shapeless('teyvatdelight:salt', [
+    'minecraft:glass_bottle',
+    'expandeddelight:salt'
+  ]).id('kubejs:crafting/teyvat_salt');
+
+  event.shapeless('kubejs:tea_cup', [
+    'minecraft:brick', 'minecraft:brick', 'minecraft:brick', 'minecraft:blue_dye'
+  ]).id('kubejs:crafting/tea_cup');
 
   // Source: YunKJS-neoforge-Recipe.js
   event.shapeless("create:dough", "farmersdelight:wheat_dough");

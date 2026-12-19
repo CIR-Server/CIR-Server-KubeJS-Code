@@ -4,7 +4,7 @@
     "haven": {
       "cracked": {
         "quality": 0.0,
-        "weight": 7000
+        "weight": 6900
       },
       "chipped": {
         "quality": 0.0,
@@ -12,7 +12,7 @@
       },
       "flawed": {
         "quality": 0.0,
-        "weight": 0
+        "weight": 100
       },
       "normal": {
         "quality": 0.0,
@@ -30,15 +30,15 @@
     "frontier": {
       "cracked": {
         "quality": 0.0,
-        "weight": 6000
+        "weight": 6600
       },
       "chipped": {
         "quality": 0.0,
-        "weight": 3900
+        "weight": 3200
       },
       "flawed": {
         "quality": 0.0,
-        "weight": 100
+        "weight": 200
       },
       "normal": {
         "quality": 0.0,
@@ -56,41 +56,15 @@
     "ascent": {
       "cracked": {
         "quality": 0.0,
-        "weight": 5000
+        "weight": 5500
       },
       "chipped": {
         "quality": 0.0,
-        "weight": 4600
+        "weight": 3850
       },
       "flawed": {
         "quality": 0.0,
-        "weight": 400
-      },
-      "normal": {
-        "quality": 0.0,
-        "weight": 0
-      },
-      "flawless": {
-        "quality": 0.0,
-        "weight": 0
-      },
-      "perfect": {
-        "quality": 0.0,
-        "weight": 0
-      }
-    },
-    "summit": {
-      "cracked": {
-        "quality": 0.0,
-        "weight": 4600
-      },
-      "chipped": {
-        "quality": 0.0,
-        "weight": 4550
-      },
-      "flawed": {
-        "quality": 0.0,
-        "weight": 800
+        "weight": 600
       },
       "normal": {
         "quality": 0.0,
@@ -105,18 +79,18 @@
         "weight": 0
       }
     },
-    "pinnacle": {
+    "summit": {
       "cracked": {
         "quality": 0.0,
-        "weight": 4200
+        "weight": 5000
       },
       "chipped": {
         "quality": 0.0,
-        "weight": 4194
+        "weight": 3695
       },
       "flawed": {
         "quality": 0.0,
-        "weight": 1500
+        "weight": 1200
       },
       "normal": {
         "quality": 0.0,
@@ -124,11 +98,37 @@
       },
       "flawless": {
         "quality": 0.0,
-        "weight": 6
+        "weight": 5
       },
       "perfect": {
         "quality": 0.0,
         "weight": 0
+      }
+    },
+    "pinnacle": {
+      "cracked": {
+        "quality": 0.0,
+        "weight": 2000
+      },
+      "chipped": {
+        "quality": 0.0,
+        "weight": 4899
+      },
+      "flawed": {
+        "quality": 0.0,
+        "weight": 2500
+      },
+      "normal": {
+        "quality": 0.0,
+        "weight": 500
+      },
+      "flawless": {
+        "quality": 0.0,
+        "weight": 100
+      },
+      "perfect": {
+        "quality": 0.0,
+        "weight": 1
       }
     }
   },

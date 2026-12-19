@@ -1,7 +1,37 @@
 console.log('Loading KubeJS Code: "new_item.js"');
+// 在物品注册后绑定返还物，避免在注册过程中查找尚未注册的茶杯。
+ItemEvents.modification(event => {
+    event.modify('kubejs:cup_of_tea', item => {
+        item.modifyFood(food => food.usingConvertsTo(Item.of('kubejs:tea_cup')))
+    })
+})
+
 StartupEvents.registry('item', event => {
+    event.create('kubejs:tea_cup')
+        .tag('create:upright_on_belt')
+    event.create('kubejs:cup_of_tea')
+        .maxStackSize(16)
+        .tag('create:upright_on_belt')
+        .tag('c:drinks')
+        .tag('c:drinks/tea')
+        .food(food => food.nutrition(1).saturation(0.2).alwaysEdible().eatSeconds(1.6))
+        .useAnimation('drink')
+
     // The texture for this item has to be placed in kubejs/assets/kubejs/textures/item/test_item.png
     // If you want a custom item model, you can create one in Blockbench and put it in kubejs/assets/kubejs/models/item/test_item.json
+    // 珍珠奶茶杯：灌注前已经装有末影珍珠粒。
+    event.create('kubejs:bubble_tea_cup')
+        .tag('create:upright_on_belt')
+    // 涂好第一层的三明治，序列装配物品保存进度，不能堆叠。
+    event.create('kubejs:incomplete_peanut_butter_honey_sandwich', 'create:sequenced_assembly')
+        .texture('expandeddelight:item/peanut_butter_honey_sandwich')
+        .unstackable()
+    event.create('kubejs:incomplete_sweet_berry_jelly_sandwich', 'create:sequenced_assembly')
+        .texture('expandeddelight:item/sweet_berry_jelly_sandwich')
+        .unstackable()
+    event.create('kubejs:incomplete_glow_berry_jelly_sandwich', 'create:sequenced_assembly')
+        .texture('expandeddelight:item/glow_berry_jelly_sandwich')
+        .unstackable()
     // 物品注册-桶装西瓜汁（最好别喝）
     event.create('kubejs:melon_juice_bucket')
     .displayName('Melon Juice Bucket')

@@ -68,13 +68,21 @@
           "type": "minecraft:tag",
           "name": "minecraft:enchantable/weapon",
           "expand": true,
-          "weight": 1
+          "weight": 1,
+          "functions": [
+            { "function": "minecraft:enchant_randomly" },
+            { "function": "minecraft:set_count", "count": 1 }
+          ]
         },
         {
           "type": "minecraft:tag",
           "name": "minecraft:enchantable/armor",
           "expand": true,
-          "weight": 1
+          "weight": 1,
+          "functions": [
+            { "function": "minecraft:enchant_randomly" },
+            { "function": "minecraft:set_count", "count": 1 }
+          ]
         },
         {
           "type": "minecraft:tag",

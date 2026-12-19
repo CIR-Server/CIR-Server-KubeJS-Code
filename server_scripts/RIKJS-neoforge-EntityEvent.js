@@ -47,7 +47,9 @@ ServerEvents.tick(event => {
   var now = Date.now()
   var expired = []
   data.getAllKeys().forEach(key => {
-    if (String(key).indexOf(RIKJS_SPAWN_CHUNK_PREFIX) === 0 && Number(data.getLong(key)) <= now) expired.push(key)
+    var isTimedKey = String(key).indexOf(RIKJS_SPAWN_CHUNK_PREFIX) === 0 ||
+      String(key).indexOf(RIKJS_LOW_HEALTH_BROADCAST_PREFIX) === 0
+    if (isTimedKey && Number(data.getLong(key)) <= now) expired.push(key)
   })
   expired.forEach(key => data.remove(key))
 })
@@ -184,17 +186,19 @@ EntityEvents.afterHurt(event => {
     const damage = event.getDamage();
     const sourc = event.getSource();
     const target = event.getEntity();
-    const fake = event.getPlayer();
     const server = event.getServer();
-    const player = target.isPlayer() ? target : null;
-  if (sourc.actual && sourc.actual.isPlayer()){
-      if (damage >= 30 && player != null){
-        if(fake.isFake())return;
-        sourc.actual.give(Item.playerHead(player.username))
-        sourc.actual.tell(Text.translate("event.kubejs.player_get_head", player.username).green())
-        server.tell(Text.translate("event.kubejs.player_get_head_server", sourc.actual.username, player.username).gold())
-      }
-    }
+    const attacker = sourc.actual;
+    if (!attacker || !attacker.isPlayer || !attacker.isPlayer()) return;
+    if (attacker.isFake()) return;
+    if (!target.isPlayer()) return;
+    // 假人（bot）不掉头
+    if (target.isFake()) return;
+    // 硅偶(SiliconeDolls)的假人不继承 NeoForge FakePlayer，isFake() 认不出来；它的 toString 是 FakePlayer[...]
+    if (String(target).indexOf('FakePlayer') >= 0) return;
+    if (damage < 30) return;
+    attacker.give(Item.playerHead(target.username));
+    attacker.tell(Text.translate("event.kubejs.player_get_head", target.username).green());
+    server.tell(Text.translate("event.kubejs.player_get_head_server", attacker.username, target.username).gold());
   })
   //禁止打熊猫
   EntityEvents.afterHurt(event => {
@@ -332,9 +336,22 @@ EntityEvents.beforeHurt(event => {
   }
   rikjsScheduleFreezeRecovery(entity, event.getServer(), 2)
 })
+// Limit only the critical-health broadcast; care effects always run first.
+var RIKJS_LOW_HEALTH_BROADCAST_PREFIX = 'cir_low_health_broadcast_until|'
+var RIKJS_LOW_HEALTH_BROADCAST_COOLDOWN_MS = 60 * 1000
+
+function rikjsShouldBroadcastLowHealth(player, server) {
+  var data = server.getPersistentData()
+  var key = RIKJS_LOW_HEALTH_BROADCAST_PREFIX + String(player.getUuid())
+  var now = Date.now()
+  if (now < Number(data.getLong(key))) return false
+  data.putLong(key, now + RIKJS_LOW_HEALTH_BROADCAST_COOLDOWN_MS)
+  return true
+}
+
 EntityEvents.afterHurt(event => {
   var entity = event.getEntity()
-  if (!entity.isPlayer() || !entity.isAlive() || entity.getHealth() > 5) return
+  if (!entity.isPlayer() || !entity.isAlive() || entity.getHealth() > 6) return
 
   var source = event.getSource()
   var attacker = source.actual
@@ -352,7 +369,7 @@ EntityEvents.afterHurt(event => {
       cause = attacker.username
     } else {
       entity.potionEffects.add("minecraft:regeneration", 20 * 3, 1)
-      entity.potionEffects.add("minecraft:resistance", 20 * 6, 1)
+      entity.potionEffects.add("minecraft:speed", 20 * 6, 1)
       causeLabel = "trans.kubejs.entity"
       cause = attacker.name
     }
@@ -360,6 +377,8 @@ EntityEvents.afterHurt(event => {
 
   // 维度名：优先用模组自带的 dimension.<命名空间>.<id>，查不到再退回 KubeJS 自己的键。
   // Text.translate(key).getString() 在键不存在时返回 key 本身，据此判断有没有翻译。
+  if (!rikjsShouldBroadcastLowHealth(entity, event.getServer())) return
+
   var dimId = entity.getLevel().getDimension().toString()
   var dimKeyMod = "dimension." + dimId.replace(":", ".")
   var dimKeyKjs = "dimension.kubejs." + dimId.replace("minecraft:", "")
@@ -515,6 +534,42 @@ EntityEvents.death(event => {
     }
   })
   //生成事件
+// Apotheosis 8.9.0 Invaders set apoth.boss before they join the level.
+// Roll once per Invader, including misses; chunk reloads must not reroll or refresh.
+;(function () {
+  var processedKey = 'cir_apoth_invader_debuff_v1'
+  var duration = 20 * 60 * 20 // 20 minutes, in game ticks.
+  var debuffs = [
+    { id: 'minecraft:slowness', maxLevel: 2 },
+    { id: 'minecraft:weakness', maxLevel: 4 },
+    { id: 'kubejs:vulnerable', maxLevel: 1 }
+  ]
+
+  EntityEvents.spawned(function rikjsApothInvaderDebuff(event) {
+    var entity = event.getEntity()
+    if (!entity.isLiving() || entity.isPlayer()) return
+
+    var data = entity.getPersistentData()
+    if (!data.getBoolean('apoth.boss') || data.getBoolean(processedKey)) return
+
+    // Run after the existing spawn enhancements, which may also add Slowness.
+    event.getServer().scheduleInTicks(1, () => {
+      if (!entity.isAlive() || entity.isRemoved()) return
+      var persistent = entity.getPersistentData()
+      if (!persistent.getBoolean('apoth.boss') || persistent.getBoolean(processedKey)) return
+      persistent.putBoolean(processedKey, true)
+
+      // These three effects share one slot; keep every unrelated effect.
+      debuffs.forEach(effect => entity.removeEffect(effect.id))
+      if (Math.random() >= 0.6) return
+
+      var selected = debuffs[Math.floor(Math.random() * debuffs.length)]
+      // Amplifiers are zero-based: Slowness I-II, Weakness I-IV, Vulnerable I.
+      entity.potionEffects.add(selected.id, duration, Math.floor(Math.random() * selected.maxLevel))
+    })
+  })
+})()
+
 EntityEvents.spawned('minecraft:zombie', event => {
   var entity = event.getEntity()
   if (entity.getLevel().getDimension() != 'minecraft:overworld') return
@@ -657,3 +712,7 @@ EntityEvents.spawned('minecraft:iron_golem', event => {
       entity.potionEffects.add("kubejs:antitoxic",20*20,0)
     }
   })
+// ---- [CIR-TEMP 2026-12-01] 高伤害诊断：>=150 记录武器与来源 ----
+// 2026-12-11 移除：诊断目的已完成；蠹虫被 genericKill 打死时伤害是 Float.MAX_VALUE(3.4e38)，
+// 每只都触发 >=150 判定，导致日志刷屏。
+

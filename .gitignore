@@ -24,3 +24,11 @@ config/probe-settings.json
 # 科技树脚本不随仓库发布
 server_scripts/DS-CIR-TechTree.js
 server_scripts/DS-CreativeAutoStage.js
+
+# Local backups, diagnostics and user settings
+backups/
+*.bak-*
+*.disabled-*
+config/*
+!config/cir_ae_infrastructure.json
+!config/dd_custom_ores.json

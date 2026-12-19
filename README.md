@@ -17,6 +17,10 @@ KubeJS scripts running on the CIR Minecraft server — recipes, custom content, 
 
 # 中文
 
+## 4.2.0 升级
+
+使用 [GitHub Release](https://github.com/CIR-Server/CIR-Server-KubeJS-Code/releases/tag/v4.2.0) 中的 ZIP。更新前备份旧版，删除 `kubejs/server_scripts/DS-EnchantBossBonus.js` 和 `kubejs/config/cir_chat_rules.json`，覆盖 `kubejs/` 后完整重启。公开版沿用现有仓库范围，不含服务器专用的科技树及创造模式自动解锁脚本。
+
 ## 功能
 
 ### 配方重建与改造
@@ -121,11 +125,11 @@ KubeJS scripts running on the CIR Minecraft server — recipes, custom content, 
 | `client_scripts/` | 工具提示与客户端侧微调 |
 | `assets/` | 贴图、音效、语言文件覆盖 |
 | `data/` | 附魔、掉落表、配方覆盖 |
-| `config/` | KubeJS 与 ProbeJS 设置 |
+| `config/` | 矿石与 AE 配方设置 |
 
 ## 版本
 
-当前：**4.1**，详见 [CHANGELOG.md](CHANGELOG.md)。
+当前：**4.2.0**，详见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 许可
 
@@ -134,6 +138,10 @@ KubeJS scripts running on the CIR Minecraft server — recipes, custom content, 
 ---
 
 # English
+
+## Upgrading to 4.2.0
+
+Back up your instance. Remove `kubejs/server_scripts/DS-EnchantBossBonus.js` and `kubejs/config/cir_chat_rules.json`, merge the `kubejs/` folder from the [release ZIP](https://github.com/CIR-Server/CIR-Server-KubeJS-Code/releases/tag/v4.2.0) and restart the game. The public distribution continues to exclude the server-specific tech tree and creative stage scripts.
 
 ## Features
 
@@ -243,11 +251,11 @@ The following mods are referenced directly by recipes, items or data in these sc
 | `client_scripts/` | Tooltips and client-side tweaks |
 | `assets/` | Textures, sounds and language overrides |
 | `data/` | Enchantments, loot tables and recipe overrides |
-| `config/` | KubeJS and ProbeJS settings |
+| `config/` | Ore and AE recipe settings |
 
 ## Version
 
-Current: **4.1** — see [CHANGELOG.md](CHANGELOG.md).
+Current: **4.2.0** — see [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 

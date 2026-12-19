@@ -1,0 +1,124 @@
+{
+  "ores": [
+    {
+      "name": "gloomslate_salt_ore",
+      "copyFrom": "deeperdarker:gloomslate_iron_ore",
+      "mineral": "salt",
+      "drop": "expandeddelight:salt_rock",
+      "tool": "stone",
+      "displayName": "Gloomslate Salt Ore",
+      "xp": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "sculk_stone_salt_ore",
+      "copyFrom": "deeperdarker:sculk_stone_iron_ore",
+      "mineral": "salt",
+      "drop": "expandeddelight:salt_rock",
+      "tool": "stone",
+      "displayName": "Sculk Stone Salt Ore",
+      "xp": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "gloomslate_zinc_ore",
+      "copyFrom": "deeperdarker:gloomslate_iron_ore",
+      "mineral": "zinc",
+      "drop": "create:raw_zinc",
+      "tool": "stone",
+      "displayName": "Gloomslate Zinc Ore",
+      "xp": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "sculk_stone_zinc_ore",
+      "copyFrom": "deeperdarker:sculk_stone_iron_ore",
+      "mineral": "zinc",
+      "drop": "create:raw_zinc",
+      "tool": "stone",
+      "displayName": "Sculk Stone Zinc Ore",
+      "xp": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "sculk_stone_reinforce_gem_ore",
+      "copyFrom": "deeperdarker:sculk_stone_diamond_ore",
+      "mineral": "redstone_reinforce_gem",
+      "drop": "kubejs:redstone_reinforce_gem",
+      "tool": "iron",
+      "displayName": "Sculk Stone Reinforce Gem Ore",
+      "xp": [
+        5,
+        10
+      ]
+    },
+    {
+      "name": "gloomslate_eternal_gem_ore",
+      "copyFrom": "deeperdarker:gloomslate_diamond_ore",
+      "mineral": "eternal_certus",
+      "drop": "kubejs:eternal_certus_gem",
+      "tool": "iron",
+      "displayName": "Gloomslate Eternal Gem Ore",
+      "xp": [
+        5,
+        10
+      ]
+    },
+    {
+      "name": "sculk_stone_aluminum_ore",
+      "copyFrom": "deeperdarker:sculk_stone_iron_ore",
+      "mineral": "aluminum",
+      "drop": "neoecoae:raw_aluminum_ore",
+      "tool": "iron",
+      "displayName": "Sculk Stone Aluminum Ore",
+      "xp": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "gloomslate_aluminum_ore",
+      "copyFrom": "deeperdarker:gloomslate_iron_ore",
+      "mineral": "aluminum",
+      "drop": "neoecoae:raw_aluminum_ore",
+      "tool": "iron",
+      "displayName": "Gloomslate Aluminum Ore",
+      "xp": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "sculk_stone_tungsten_ore",
+      "copyFrom": "deeperdarker:sculk_stone_iron_ore",
+      "mineral": "tungsten",
+      "drop": "neoecoae:raw_tungsten_ore",
+      "tool": "diamond",
+      "displayName": "Sculk Stone Tungsten Ore",
+      "xp": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "gloomslate_tungsten_ore",
+      "copyFrom": "deeperdarker:gloomslate_iron_ore",
+      "mineral": "tungsten",
+      "drop": "neoecoae:raw_tungsten_ore",
+      "tool": "diamond",
+      "displayName": "Gloomslate Tungsten Ore",
+      "xp": [
+        0,
+        0
+      ]
+    }
+  ]
+}

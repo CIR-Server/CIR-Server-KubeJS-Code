@@ -44,6 +44,23 @@ ServerEvents.recipes(event => {
     };
   }
 
+  // 三明治先注蜂蜜或果酱，最后注花生酱，避免第一步直接做成普通花生酱三明治。
+  function sandwich(name, firstFluid) {
+    const half = 'kubejs:incomplete_' + name;
+    sequencedAssemblyRecipes(
+      ['expandeddelight:' + name],
+      'minecraft:bread',
+      [
+        event.recipes.create.filling(half, [half, Fluid.of(firstFluid, 250)]),
+        event.recipes.create.filling(half, [half, Fluid.of('kubejs:peanut_butter', 250)])
+      ]
+    ).transitionalItem(half).loops(1).id('kubejs:sequenced_assembly/' + name);
+  }
+
+  sandwich('peanut_butter_honey_sandwich', 'create:honey');
+  sandwich('sweet_berry_jelly_sandwich', 'kubejs:sweet_berry_jelly');
+  sandwich('glow_berry_jelly_sandwich', 'kubejs:glow_berry_jelly');
+
   // Source: RIKJS-neoforge-stella_mechanism_recipes.js
   const TRANS = 'kubejs:incomplete_stella_mechanism';
 

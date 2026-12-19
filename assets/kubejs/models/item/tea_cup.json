@@ -1,0 +1,4 @@
+{
+  "parent": "kubejs:item/tea_cup_base",
+  "textures": { "layer0": "kubejs:item/tea_cup" }
+}

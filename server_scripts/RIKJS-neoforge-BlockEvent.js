@@ -70,7 +70,9 @@ BlockEvents.broken("kubejs:random_block",event => {
           player.potionEffects.add("kubejs:vulnerable", 1000, 1)
           break;
         case 9:
-          player.potionEffects.add("minecraft:luck", 20*600, 9)
+          player.potionEffects.add("minecraft:luck", 20*900, 9)
+          player.give(Item.of("kubejs:random_block", 4))
+          player.tell(Text.of("?!運 LUCK!?").green().bold())
           break;
         case 10:
           player.potionEffects.add("kubejs:health_freeze", 1000, 0)
@@ -146,7 +148,7 @@ BlockEvents.broken("kubejs:random_block",event => {
           break;
         case 30:
           server.scheduleInTicks(2,()=>{
-          event.block.set("kubejs:eternal_quartz_glass")
+          event.block.set("kubejs:eternal_reinforced_glass")
           })
           break;
         case 33:
@@ -246,6 +248,17 @@ BlockEvents.broken("kubejs:random_block",event => {
       item.count--
       event.block.set("minecraft:deepslate")
       server.runCommandSilent(`execute in ${level.getDimension()} run fill ${x-4} ${y-4} ${z-4} ${x+4} ${y+4} ${z+4} minecraft:deepslate replace minecraft:reinforced_deepslate`)
+    }
+  }
+  )
+
+  // 退化宝石右键永恒强化玻璃 → 变回 AE2 石英玻璃（与强化深板岩对称）
+  BlockEvents.rightClicked("kubejs:eternal_reinforced_glass", event => {
+    const player = event.getPlayer();
+    const item = event.player.getMainHandItem()
+    if(player != null && item.getId() == "kubejs:degeneration_gem"){
+      item.count--
+      event.block.set("ae2:quartz_glass")
     }
   }
   )
